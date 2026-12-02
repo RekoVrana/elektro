@@ -9,6 +9,14 @@
    "walls": 32
   },
   {
+   "jobId": "pospisil",
+   "title": "Pospíšil, plánovaná dispozice",
+   "address": "",
+   "geomFp": "caf6a4f758651793",
+   "rooms": 7,
+   "walls": 49
+  },
+  {
    "jobId": "belcicka",
    "title": "Slánský, Bělčická 12",
    "address": "Bělčická 12, 141 00, Hlavní město Praha, CZ",
