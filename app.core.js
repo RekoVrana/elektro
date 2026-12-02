@@ -1005,7 +1005,7 @@ function render0() {
     for (const w of PROJECT.walls) {
       if (!w.plan || w.hidden) continue; if (cur.room && w.room !== cur.room) continue;
       const a = toSec(cur, w.plan.a), b = toSec(cur, w.plan.b);
-      s += `<line class="wallhit" data-wall="${w.id}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${selc}" stroke-width="${cur.isMain ? 5 : 8}" opacity="${w.id === hoverWall ? .35 : .08}" stroke-linecap="butt"/>`;
+      s += `<line class="wallhit" data-wall="${w.id}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${selc}" stroke-width="${cur.isMain ? 5 : 8}" opacity="${w.id === hoverWall ? .3 : 0}" stroke-linecap="butt"/>`;
     }
   }
   const planDims = cur.kind === 'plan';   // půdorys: kóty vně stěn (stejné jako v plánu pro zákazníka a v exportu); pohled na stěnu: dosavadní kótování
@@ -2000,7 +2000,7 @@ function renderExport() {
 document.getElementById('btnExport').onclick = () => { renderExport(); openModal('modalExport'); };
 
 /* ---------- Plán pro zákazníka: vlastní půdorys z obrysů místností, značky + čísla, tabulka, kóty vně stěn; list bytu + list na místnost; náhled (SVG) i PDF ze stejného modelu ---------- */
-const ZK = { PW: 841.89, PH: 595.28, WALL: '#C8CED6', DIM: '#7A8390', INK2: '#1d2330', GREY: '#6B7380', LINE: '#D9DEE3' };
+const ZK = { PW: 841.89, PH: 595.28, WALL: '#C8CED6', WALL_EDGE: '#7E8793', WALL_EDGE_W: 0.5, DIM: '#7A8390', INK2: '#1d2330', GREY: '#6B7380', LINE: '#D9DEE3' };
 const zkFmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const zkRoomName = r => roomCs(r);
 /* názvy pro zákazníka: krátké, srozumitelné (typ zapojení zůstává v závorce) */
@@ -2024,6 +2024,7 @@ function zkStackGroups(rooms) {   // položky, které se v půdorysu překrývaj
 /* stěny: hmota = tlustý tah po obvodu místností, pak bílá výplň; otvory bílé přes tloušťku; dveře s křídlem podle magicplanu */
 function zkWalls(items, P, s, rooms) {
   const WT = 0.13 * PLAN.ppm; const rs = zkRooms().filter(r => !rooms || rooms.includes(r.name));
+  for (const r of rs) items.push({ k: 'poly', pts: r.polygon.map(P), close: true, fill: 'none', stroke: ZK.WALL_EDGE, sw: 2 * WT * s + 2 * ZK.WALL_EDGE_W, join: 'miter' });   // obrys hmoty (zůstane jen po vnějším kraji pásu)
   for (const r of rs) items.push({ k: 'poly', pts: r.polygon.map(P), close: true, fill: 'none', stroke: ZK.WALL, sw: 2 * WT * s, join: 'miter' });
   for (const r of rs) items.push({ k: 'poly', pts: r.polygon.map(P), close: true, fill: '#fff', stroke: 'none' });
   const kresleno = [];
