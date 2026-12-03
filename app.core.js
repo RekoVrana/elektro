@@ -258,8 +258,15 @@ const SECTIONS = [];
   /* dveře: zapsaný rozměr (popisek magicplanu, např. 0,95 m) je včetně obložky; magicplan kreslí otvor o 5 cm na každé straně širší (zárubeň navíc).
      Otvor se proto souměrně zúží na popisek – kóty „od hrany dveří“ i kreslení dveří pak sedí se skutečností. */
   for (const w of PROJECT.walls) for (const o of (w.openings || [])) {
-    if (o.kind !== 'door' || !(o.labelM > 0) || o.casingFixed) continue; const wid = o.u1 - o.u0; if (wid - o.labelM < 0.02) continue;
-    const c = (o.u0 + o.u1) / 2; o.u0 = +(c - o.labelM / 2).toFixed(3); o.u1 = +(c + o.labelM / 2).toFixed(3); o.casingFixed = true; o.drawnM = +wid.toFixed(3);
+    if (o.kind !== 'door' || o.casingFixed) continue;
+    /* výška: kreslený otvor má nahoře 5 cm obložky navíc, zapsaná výška (labelH, novější podklady) je skutečná */
+    if (o.labelH > 0 && o.h1 - o.labelH >= 0.02) { o.drawnH = o.h1; o.h1 = o.labelH; }
+    if (!(o.labelM > 0)) continue; const wid = o.u1 - o.u0; if (wid - o.labelM < 0.02) continue;
+    /* šířka: obložka je navíc na obou stranách → zúžit souměrně. U dveří v rohu je jedna obložka oříznutá stěnou – pak se zúží jen
+       z volné strany; stranu určí střed popisku z reportu (labelU, novější podklady). Starší podklady bez labelU: souměrně jako dřív. */
+    const c = (o.u0 + o.u1) / 2, L = o.labelM; let a = c - L / 2;
+    if (Number.isFinite(o.labelU)) { let best = Infinity; for (const k of [o.u0, c - L / 2, o.u1 - L]) { const d = Math.abs(k + L / 2 - o.labelU); if (d < best - 1e-9) { best = d; a = k; } } }
+    o.u0 = +a.toFixed(3); o.u1 = +(a + L).toFixed(3); o.casingFixed = true; o.drawnM = +wid.toFixed(3);
   }
   for (const w of PROJECT.walls) for (const o of (w.openings || [])) if (o.kind === 'door' && !(o.labelM > 0)) o.passage = true;   // bez rozměru dveří v reportu = průchod bez dveří a obložky (šířka otvoru sedí)
   const lowRooms = new Set(Object.values(ROOMS).filter(r => r.low).map(r => r.name));
